@@ -1,0 +1,19 @@
+# Example Hermes plugin shell (NOT Merlin's private plugin).
+#
+# Install idea:
+#   1. pip install mnemosyne-index
+#   2. copy this folder into $HERMES_HOME/plugins/mnemosyne_index_example/
+#   3. point your memory provider / tools at mnemosyne_index.adapter
+#
+# Real Hermes MemoryProvider subclassing depends on your Hermes version.
+# Prefer importing MnemosyneMemory from mnemosyne_index.adapter and wrapping
+# it in whatever provider interface your runtime exposes.
+
+name: mnemosyne-index-example
+version: 0.1.0
+description: >
+  Example wiring for local hybrid memory via the mnemosyne-index package
+  (FTS5 + sqlite-vec + RRF + fastembed). Single-user, local-first.
+pip_dependencies:
+  - "mnemosyne-index>=0.1.0"
+requires_env: []

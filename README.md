@@ -15,7 +15,13 @@ This is a sanitized extract of the retrieval core used in Merlin's Hermes/mnemos
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -e ".[dev]"
+```
+
+Or from GitHub:
+
+```bash
+pip install "git+https://github.com/merlinrabens/mnemosyne-index.git"
 ```
 
 System Python on macOS often cannot `enable_load_extension`. Prefer a normal CPython venv (or any build with extension loading enabled).
@@ -39,6 +45,7 @@ Python API:
 
 ```python
 from mnemosyne_index import connect, init_schema, upsert_doc, hybrid_search
+from mnemosyne_index.adapter import MnemosyneMemory
 
 conn = connect("./demo.db")
 init_schema(conn)
@@ -46,7 +53,7 @@ upsert_doc(
     conn,
     source="notes",
     doc_id="notes:hello.md",
-    content="# Hello\n\nBilling runs on the 1st.",
+    text="# Hello\n\nBilling runs on the 1st.",
     path="/tmp/hello.md",
     rel_path="hello.md",
     title="Hello",
@@ -55,7 +62,21 @@ upsert_doc(
 )
 for hit in hybrid_search(conn, "billing schedule", k=5):
     print(hit["score"], hit["rel_path"], hit["title"])
+
+mem = MnemosyneMemory(db_path="./demo.db")
+mem.add_memory("User prefers short answers.")
+print(mem.search("answer style", k=3))
 ```
+
+## Agent adapter
+
+`mnemosyne_index.adapter.MnemosyneMemory` exposes:
+
+- `search` / `add_memory` / `forget`
+- `prefetch_block` for per-turn context injection
+- OpenAI-style tool schemas: `MEM_SEARCH_SCHEMA`, `MEM_ADD_SCHEMA`
+
+See `examples/hermes-plugin/` for a shell you can copy into an agent runtime.
 
 ## Design notes
 
@@ -87,7 +108,12 @@ See `docs/architecture.md` and `examples/cron/`.
 
 ## Status
 
-**0.1.0 Phase 0/1 extract.** Core search + upsert + CLI work. Hermes plugin adapter and polished dirty-only worker examples are next.
+**0.1.0** public extract. Core search + upsert + CLI + adapter work.
+
+Still optional later:
+- richer dirty-only filesystem walker packaged as first-class module
+- published PyPI release
+- tighter Hermes MemoryProvider subclass per upstream version
 
 ## License
 

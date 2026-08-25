@@ -12,6 +12,7 @@ from .core import (
     init_schema,
     upsert_doc,
 )
+from .adapter import MnemosyneMemory
 
 __all__ = [
     "MODEL_ID",
@@ -24,6 +25,7 @@ __all__ = [
     "hybrid_search",
     "corpus_stats",
     "embed_texts",
+    "MnemosyneMemory",
 ]
 
 __version__ = "0.1.0"

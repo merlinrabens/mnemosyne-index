@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install -U pip
+          pip install -e ".[dev]"
+      - name: Test
+        env:
+          # first run may download onnx model into cache
+          HF_HOME: ${{ runner.temp }}/hf
+        run: pytest -q
+      - name: CLI smoke
+        run: |
+          mkdir -p /tmp/notes
+          printf '%s\n' '# Demo' '' 'Hybrid search uses RRF fusion.' > /tmp/notes/demo.md
+          export MNEMOSYNE_DB=/tmp/ci.db
+          mnemosyne-index index /tmp/notes --source notes
+          mnemosyne-index search "RRF fusion" -k 3
+          mnemosyne-index stats
