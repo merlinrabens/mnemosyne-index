@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mnemosyne-index"
+version = "0.1.0"
+description = "Local-first hybrid memory index: FTS5 + sqlite-vec + RRF + fastembed"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Merlin Rabens" }]
+keywords = ["rag", "sqlite", "hybrid-search", "embeddings", "agent-memory"]
+dependencies = [
+  "fastembed==0.8.0",
+  "sqlite-vec==0.1.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+mnemosyne-index = "mnemosyne_index.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
